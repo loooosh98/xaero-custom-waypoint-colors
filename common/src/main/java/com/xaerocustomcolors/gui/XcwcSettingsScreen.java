@@ -24,8 +24,8 @@ public class XcwcSettingsScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(ctx, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor ctx) {
+        super.extractRenderState(ctx);
         ctx.centeredText(font, title, width / 2, 20, 0xFFFFFFFF);
     }
 

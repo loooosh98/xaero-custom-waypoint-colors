@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import com.xaerocustomcolors.config.XcwcConfig;
+import com.xaerocustomcolors.state.MouseOverrideState;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -81,7 +82,7 @@ public class ColorPickerScreen extends Screen {
 
     private static int autoPixels(Window window) {
         int fit = Math.max(1, window.getHeight() / PANEL_H);
-        int target = Mth.clamp((int) (window.getHeight() * MAX_SCREEN_SHARE / PANEL_H), Math.min(2, fit), fit);
+        int target = Math.clamp((int) (window.getHeight() * MAX_SCREEN_SHARE / PANEL_H), Math.min(2, fit), fit);
         return Math.min(window.getGuiScale(), target);
     }
 
@@ -91,7 +92,7 @@ public class ColorPickerScreen extends Screen {
 
     private static float clampPixels(Window window, float px) {
         float max = maxPixels(window);
-        return Mth.clamp(px, Math.min(1f, max), max);
+        return Math.clamp(px, Math.min(1f, max), max);
     }
 
     private static float snap(float px, float range) {
@@ -224,7 +225,8 @@ public class ColorPickerScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor ctx, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor ctx) {
+        int mouseX = ctx.mouseX(), mouseY = ctx.mouseY();
         ctx.pose().pushMatrix();
         ctx.pose().scale(scale, scale);
         ctx.pose().translate(offX, offY);
@@ -267,7 +269,14 @@ public class ColorPickerScreen extends Screen {
             ctx.fill(swatchX + 32, swatchY,     swatchX + 33, swatchY + 36, 0xFFAAAAAA);
         }
 
-        super.extractRenderState(ctx, Mth.floor(mouseX / scale - offX), Mth.floor(mouseY / scale - offY), delta);
+        MouseOverrideState.x = Mth.floor(mouseX / scale - offX);
+        MouseOverrideState.y = Mth.floor(mouseY / scale - offY);
+        MouseOverrideState.active = true;
+        try {
+            super.extractRenderState(ctx);
+        } finally {
+            MouseOverrideState.active = false;
+        }
         ctx.pose().popMatrix();
 
         if (editing) {
@@ -360,14 +369,14 @@ public class ColorPickerScreen extends Screen {
     }
 
     private void applySV(double mx, double my) {
-        sat = Mth.clamp((float)(mx - svX) / (PICKER_SIZE - 1), 0f, 1f);
-        val = Mth.clamp(1f - (float)(my - svY) / (PICKER_SIZE - 1), 0f, 1f);
+        sat = Math.clamp((float)(mx - svX) / (PICKER_SIZE - 1), 0f, 1f);
+        val = Math.clamp(1f - (float)(my - svY) / (PICKER_SIZE - 1), 0f, 1f);
         selectColor();
         refreshFields();
     }
 
     private void applyHue(double mx) {
-        hue = Mth.clamp((float)(mx - hueX) / (hueBarW - 1), 0f, 1f);
+        hue = Math.clamp((float)(mx - hueX) / (hueBarW - 1), 0f, 1f);
         selectColor();
         refreshFields();
     }
@@ -397,9 +406,9 @@ public class ColorPickerScreen extends Screen {
             int rRaw = Integer.parseInt(rField.getValue().trim());
             int gRaw = Integer.parseInt(gField.getValue().trim());
             int bRaw = Integer.parseInt(bField.getValue().trim());
-            int r = Mth.clamp(rRaw, 0, 255);
-            int g = Mth.clamp(gRaw, 0, 255);
-            int b = Mth.clamp(bRaw, 0, 255);
+            int r = Math.clamp(rRaw, 0, 255);
+            int g = Math.clamp(gRaw, 0, 255);
+            int b = Math.clamp(bRaw, 0, 255);
             fromArgb(ARGB.color(r, g, b));
             selectColor();
             updatingFields = true;
